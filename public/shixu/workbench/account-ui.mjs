@@ -1,5 +1,6 @@
-import {credentials,authProof,unwrapPassword,newMaster,newRecovery,validatePassword} from './account.mjs';
-import {authToken,empty} from './sync.mjs';
+import {credentials,authProof,unwrapPassword,newMaster,newRecovery,validatePassword} from './account.mjs?v=duo19-20261025';
+import {authToken,empty} from './sync.mjs?v=duo19-20261025';
+import {nicknameStore} from './workbench-layout.mjs?v=duo19-20261025';
 const endpoint='https://api.fairyllm.com';
 // The packaged iOS page is local custom-scheme content, while account traffic remains HTTPS.
 // Never trust a CSS class, opaque URL.origin, or an arbitrary Capacitor-looking browser page.
@@ -35,16 +36,16 @@ export function installAccount(app,hooks){
  }
  function open(){app.accountModal(view(),account&&!hooks.expired()?'我的账户':'登录拾序');}
  function view(){
-  const input=(name,label,type='text')=>`<label class="form-field"><span>${label}</span><input id="account-${name}" type="${type}" autocomplete="${name==='username'?'username':name==='password'?'current-password':'off'}" maxlength="${name==='username'?32:128}"></label>`;
+  const input=(name,label,type='text')=>`<label class="form-field"><span>${label}</span><input id="account-${name}" type="${type}" autocomplete="${name==='username'?'username':name==='password'?'current-password':name==='nickname'?'nickname':'off'}" maxlength="${name==='username'?32:name==='nickname'?64:128}"></label>`;
   const button=(action,label)=>`<button class="btn ${action==='login'?'primary':''} sm" data-web-action="account-${action}" ${busy?'disabled':''}>${label}</button>`;
-  return `<section class="account-panel"><h3>Fairy 账户${account?' · '+esc(account.username):''}</h3><p class="sync-detail">登录同一账户，网页与桌面自动同步事项和分类。密钥和聊天留在本机。</p>${!account||hooks.expired()?input('username','用户名')+input('password','密码（至少10个字符）','password')+'<div class="sync-actions">'+button('login','登录')+(!account?button('register','注册账户'):'')+'</div><p class="sync-detail">首次登录会同步当前本机记录。暂不支持找回密码，请妥善保管。</p>':''}${account?'<div class="sync-actions">'+button('logout','退出账户')+'<button class="btn sm" data-web-action="sync">立即同步</button></div><details><summary>修改密码</summary>'+input('current','当前密码','password')+input('next','新密码','password')+button('password','保存新密码')+'</details>':''}<p id="sync-state" class="sync-detail" aria-live="polite">${esc(hooks.status())}</p>${hooks.paused()?'<div class="sync-actions"><button class="btn sm" data-web-action="keep-local">冲突：保留本机</button><button class="btn sm" data-web-action="keep-cloud">冲突：使用云端</button></div>':''}</section>`;
+  return `<section class="account-panel"><h3>Fairy 账户${account?' · '+esc(account.username):''}</h3><p class="sync-detail">登录同一账户，网页与桌面自动同步事项和分类。密钥和聊天留在本机。</p>${!account||hooks.expired()?input('username','用户名')+input('password','密码（至少10个字符）','password')+(!account?input('nickname','昵称（可选，注册时使用；只保存在本机）'):'')+'<div class="sync-actions">'+button('login','登录')+(!account?button('register','注册账户'):'')+'</div><p class="sync-detail">首次登录会同步当前本机记录。暂不支持找回密码，请妥善保管。</p>':''}${account?'<div class="sync-actions">'+button('logout','退出账户')+'<button class="btn sm" data-web-action="sync">立即同步</button></div><details><summary>修改密码</summary>'+input('current','当前密码','password')+input('next','新密码','password')+button('password','保存新密码')+'</details>':''}<p id="sync-state" class="sync-detail" aria-live="polite">${esc(hooks.status())}</p>${hooks.paused()?'<div class="sync-actions"><button class="btn sm" data-web-action="keep-local">冲突：保留本机</button><button class="btn sm" data-web-action="keep-cloud">冲突：使用云端</button></div>':''}</section>`;
  }
  async function handle(action){
   if(!action.startsWith('account-'))return false;if(busy||hooks.busy())throw Error('请等待当前账户操作或同步结束');
   assertAccountContext();
   action=action.slice(8);if(action==='open'){open();return true;}
   const read=name=>document.getElementById('account-'+name)?.value||'';
-  const username=read('username'),password=read('password'),next=read('next'),current=read('current');
+  const username=read('username'),password=read('password'),next=read('next'),current=read('current'),nickname=read('nickname');
   busy=true;hooks.message('正在处理账户…');document.querySelectorAll('.account-dialog [data-web-action^="account-"]').forEach(e=>e.disabled=true);
   try{
    if(action==='logout'){
@@ -54,7 +55,10 @@ export function installAccount(app,hooks){
    }else if(action==='register'){
     const recovery=newRecovery();let legacy=null;try{legacy=JSON.parse(localStorage.getItem('shixu-pair'));}catch{}
     const master=legacy?.token||newMaster(),c=await credentials(password,master,recovery);
-    const v=await auth('register',{username,...c,...(legacy?{legacyAuth:await authToken(master)}:{})});save(v,master);
+    const v=await auth('register',{username,...c,...(legacy?{legacyAuth:await authToken(master)}:{})});
+    // The account service has no profile field: the nickname stays on this device for the new owner.
+    if(nickname.trim())try{nicknameStore(localStorage).save(nickname,v.user?.id);}catch{}
+    save(v,master);
    }else if(action==='password'){
     const recovery=newRecovery(),c=await credentials(next,account.token,recovery);const v=await auth('password',{...c,currentProof:await authProof(current,account.authSalt)},account.session);save(v,account.token);
 

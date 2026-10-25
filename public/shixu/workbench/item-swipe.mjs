@@ -1,4 +1,4 @@
-import {localDay} from './workbench-layout.mjs';
+import {localDay} from './workbench-layout.mjs?v=duo19-20261025';
 // Gesture feedback only. All operations remain the existing delegated actions.
 export function installItemSwipe(app){
  const abort=new AbortController(),signal=abort.signal,reduce=matchMedia('(prefers-reduced-motion:reduce)');

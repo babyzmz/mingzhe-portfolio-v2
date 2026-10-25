@@ -1,19 +1,21 @@
-import {createDraftArchive,draftOwner,editorSession,checkEditorContext} from './editor-drafts.mjs';
-import * as workbenchLayout from './workbench-layout.mjs';
+import {createDraftArchive,draftOwner,editorSession,checkEditorContext} from './editor-drafts.mjs?v=duo19-20261025';
+import * as workbenchLayout from './workbench-layout.mjs?v=duo19-20261025';
 window.ShixuEditorDrafts={archive:createDraftArchive(localStorage),owner:()=>draftOwner(localStorage),session:editorSession,check:checkEditorContext};
 window.ShixuWorkbenchLayout=workbenchLayout;
-import {reminderOccurrences,reminderLocal} from './creation-model.mjs?v=duo18a-20261024';
-window.ShixuCreation={reminderOccurrences,reminderLocal};
-import {encode,decode,encrypt,decrypt,merge,canonical,empty,parsePair,authToken} from './sync.mjs?v=duo18a-20261024';
-import {installAccount} from './account-ui.mjs?v=duo18a-20261024';
-import {installMotion} from './motion.mjs?v=duo18a-20261024';
-import {askCloud,prepareAction,renderAssistantText,activityForQuestion,migrateAssistantProvider} from './assistant-cloud.mjs?v=duo18a-20261024';
-import {actionRevision,actionDetails} from './assistant-actions.mjs?v=duo18a-20261024';
-import {orbMarkup,installAssistantOrbs} from './assistant-orb.mjs?v=duo18a-20261024';
-import {installControls} from './controls.mjs?v=duo18a-20261024';
-import {createChatHistory} from './chat-history.mjs?v=duo18a-20261024';
-import {installItemSwipe} from './item-swipe.mjs?v=duo18a-20261024';
-import {itemTiming} from './item-lifecycle.mjs?v=duo18a-20261024';
+import * as phase1 from './creation-model.mjs?v=duo19-20261025';
+const {requireWritable}=phase1;
+// Phase-1 core for the inline page script (editor, migration, projections, guards).
+window.ShixuCreation=window.ShixuPhase1=phase1;window.ShixuDrafts2=phase1.createDraftArchiveV2(localStorage);
+import {encode,decode,encrypt,decrypt,merge,canonical,empty,parsePair,authToken,createSyncEngine} from './sync.mjs?v=duo19-20261025';
+import {installAccount} from './account-ui.mjs?v=duo19-20261025';
+import {installMotion} from './motion.mjs?v=duo19-20261025';
+import {askCloud,prepareAction,renderAssistantText,activityForQuestion,migrateAssistantProvider} from './assistant-cloud.mjs?v=duo19-20261025';
+import {actionRevision,actionDetails} from './assistant-actions.mjs?v=duo19-20261025';
+import {orbMarkup,installAssistantOrbs} from './assistant-orb.mjs?v=duo19-20261025';
+import {installControls} from './controls.mjs?v=duo19-20261025';
+import {createChatHistory} from './chat-history.mjs?v=duo19-20261025';
+import {installItemSwipe} from './item-swipe.mjs?v=duo19-20261025';
+import {itemTiming} from './item-lifecycle.mjs?v=duo19-20261025';
 window.ShixuMotion=installMotion();
 installControls();
 const app=window.ShixuWeb, $=s=>document.querySelector(s);
@@ -92,28 +94,41 @@ function showAssistant(){if(matchMedia('(max-width:899px)').matches){app.nav('ai
 window.renderAI=function(){app.hideAssistant();return `<section class="web-assistant-main assistant-page" aria-label="小拾助手">${chatHTML(true)}</section>`;};
 app.editAssistantDraft=text=>{chatDraft=text;renderChat();const input=$('.web-assistant-main textarea');if(input){input.value=text;input.focus();}};
 let scopeChatSet=false;
-const accounts=installAccount(app,{chat(value){if(value!==undefined){chatEpoch++;chatAbort?.abort();chatPending=false;chatAbort=null;assistantVisuals.setState('idle');messages=restoreChat(value);scopeChatSet=true;chatHistory.dropSession();renderChat();}return chatHistory.bounded(messages);},reset(){paused=localStorage.getItem('shixu-sync-paused')==='true';expired=false;},changed(value){const next=chatOwner();if(next!==chatScope){chatScope=next;messages=restoreChat(chatHistory.load(chatScope,{legacySession:false,fallback:scopeChatSet?messages:[]}));saveMessages();}scopeChatSet=false;pair=value;expired=false;status=value?'已登录 · '+value.username:'未登录 · 本机保存';app.render();},busy:()=>busy,status:()=>status,paused:()=>paused,expired:()=>expired,message(text){status=text;repaintStatus();},sync});
+const accounts=installAccount(app,{chat(value){if(value!==undefined){chatEpoch++;chatAbort?.abort();chatPending=false;chatAbort=null;assistantVisuals.setState('idle');messages=restoreChat(value);scopeChatSet=true;chatHistory.dropSession();renderChat();}return chatHistory.bounded(messages);},reset(){paused=localStorage.getItem('shixu-sync-paused')==='true';expired=false;},changed(value){engine=null;engineAccount=null;stopNotices.clear();const next=chatOwner();if(next!==chatScope){chatScope=next;messages=restoreChat(chatHistory.load(chatScope,{legacySession:false,fallback:scopeChatSet?messages:[]}));saveMessages();}scopeChatSet=false;pair=value;expired=false;status=value?'已登录 · '+value.username:'未登录 · 本机保存';app.render();},busy:()=>busy,status:()=>status,paused:()=>paused,expired:()=>expired,message(text){status=text;repaintStatus();},sync});
 pair=accounts.session;if(pair)status='已登录 · '+pair.username;
-app.myProfile=()=>({username:pair?.username||'',signedIn:!!pair&&!expired,expired:!!pair&&expired,status:expired?'登录已过期，请重新登录':status});
-app.syncSettings=(section)=>section==='account'?`<div class="settings-row"><div><h3>账户与同步</h3><p>${escape(pair?.username||'未登录')}</p></div><button class="btn sm" data-web-action="account-open">${pair?'管理账户':'登录账户'}</button></div>`:`<div class="settings-row"><div><h3>小拾模型</h3><p>DeepSeek V4.1 Flash · 登录后可用</p><p class="tiny">云端密钥由服务端保管，首次发送前授权；改动先确认。额度由账户权限和服务总预算决定，内部读取轮次不重复占消息额度。可随时切回本机查询。</p></div><div class="sync-actions"><button class="btn sm" data-web-action="assistant-mode">${app.nativeAssistant?.selected()?'停用 Apple，恢复原模型':cloudMode&&pair?'切换本机查询':'启用云端小拾'}</button>${pair?'<button class="btn ghost sm" data-web-action="assistant-revoke">撤销数据发送授权</button>':''}</div></div>`;
+// Nickname is device-only per account owner (the account service has no profile field).
+const nicknames=workbenchLayout.nicknameStore(localStorage);
+app.myProfile=()=>{
+ const nickname=nicknames.load(chatOwner()),username=pair?.username||'',signedIn=!!pair&&!expired,state=expired?'登录已过期，请重新登录':pair?(status.startsWith('已登录')?'已登录':status):'数据保存在本机';
+ // Never claim 已同步 for local-only data: the line only carries the real sync status when signed in.
+ const line=nickname?(username?'账号 '+username+' · '+state:'本机账户 · 数据保存在本机'):state;
+ return {username,nickname,displayName:workbenchLayout.displayName(nickname,username)||'',signedIn,expired:!!pair&&expired,status:expired?'登录已过期，请重新登录':status,line};
+};
+app.syncSettings=(section)=>section==='account'?`<div class="settings-row"><div><h3>账户与同步</h3><p>${escape(pair?.username||'未登录')}</p></div><button class="btn sm" data-web-action="account-open">${pair?'管理账户':'登录账户'}</button></div><div class="settings-row nickname-row"><div class="settings-copy"><h3>昵称</h3><p>用于问候语和“我的”页面。只保存在本机当前账户，不会上传或同步；最多 20 个字符，留空则显示${pair?'用户名':'“本机账户”'}。</p></div><form class="nickname-form" data-nickname-form><label class="hide" for="nickname-input">昵称</label><input id="nickname-input" maxlength="64" autocomplete="nickname" value="${escape(nicknames.load(chatOwner())||'')}" placeholder="${escape(pair?.username||'本机账户')}"><button class="btn sm" type="submit" data-web-action="nickname-save">保存</button></form></div>`:`<div class="settings-row"><div><h3>小拾模型</h3><p>DeepSeek V4.1 Flash · 登录后可用</p><p class="tiny">云端密钥由服务端保管，首次发送前授权；改动先确认。额度由账户权限和服务总预算决定，内部读取轮次不重复占消息额度。可随时切回本机查询。</p></div><div class="sync-actions"><button class="btn sm" data-web-action="assistant-mode">${app.nativeAssistant?.selected()?'停用 Apple，恢复原模型':cloudMode&&pair?'切换本机查询':'启用云端小拾'}</button>${pair?'<button class="btn ghost sm" data-web-action="assistant-revoke">撤销数据发送授权</button>':''}</div></div>`;
 window.openHelp=()=>window.location.href='https://fairyllm.com/shixu/help/';
-function repaintStatus(){document.querySelectorAll('.sync-indicator,#sync-state').forEach(e=>e.textContent=status);document.querySelectorAll('.my-sync-status').forEach(e=>e.textContent=pair?status:'当前数据保存在本机');const badge=$('.my-profile-status');if(badge)badge.textContent=expired?'需重新登录':pair?'已登录':'未登录';const control=$('.my-account-action');if(control)control.textContent=expired?'重新登录':pair?'管理账户':'登录 / 注册';}
+function repaintStatus(){document.querySelectorAll('.sync-indicator,#sync-state').forEach(e=>e.textContent=status);document.querySelectorAll('.my-sync-status').forEach(e=>e.textContent=app.myProfile().line);const badge=$('.my-profile-status');if(badge)badge.textContent=expired?'需重新登录':pair?'已登录':'未登录';const control=$('.my-account-action');if(control)control.textContent=expired?'重新登录':pair?'管理账户':'登录 / 注册';}
 window.addEventListener('shixu-render',()=>{
- const profile=$('.profile-user');if(profile)profile.textContent=pair?.username||'个人信息与设置';
+ const profile=$('.profile-user');if(profile)profile.textContent=app.myProfile().displayName||'个人信息与设置';
+ queueMicrotask(paintBanners);
  const aside=$('.today-side');if(aside&&!aside.querySelector('.mini-note')){const note=document.createElement('section');note.className='card mini-note';note.innerHTML='<div class="spread"><h3>随手记</h3><button class="icon-btn" data-action="new-note" aria-label="记一张便签">'+window.ic('plus')+'</button></div><button class="btn ghost" data-action="new-note">记一张便签</button>';aside.insertBefore(note,aside.querySelector('.desktop-peek'));}
  const header=$('.header-right');if(header&&!header.querySelector('.web-download')){header.querySelector('.save-state')?.remove();header.querySelector('.separator')?.remove();const links=document.createElement('div');links.className='row web-header-tools';links.innerHTML=`<button class="sync-indicator" data-action="nav" data-view="my" title="打开我的">${escape(status)}</button><a class="btn web-download" href="${DOWNLOAD}" aria-label="下载拾序" rel="noopener noreferrer">${window.ic('download')}<span>下载</span></a>`;header.prepend(links);}
 
  if(assistantOpen&&($('#main .web-assistant-main')||matchMedia('(max-width:899px)').matches))app.hideAssistant();renderChat();
 });
-async function responseJSON(response){const reader=response.body.getReader();let length=0;const chunks=[];while(true){const {value,done}=await reader.read();if(done)break;length+=value.length;if(length>1_600_000){reader.cancel();throw Error('同步响应过大');}chunks.push(value);}const bytes=new Uint8Array(length);let p=0;for(const c of chunks){bytes.set(c,p);p+=c.length;}return JSON.parse(new TextDecoder().decode(bytes));}
-async function request(method,body,revision){const response=await fetch(pair.endpoint+'/v2/account/data',{method,headers:{Authorization:'Bearer '+pair.session,...(body?{'Content-Type':'application/json','If-Match':String(revision)}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(20000),redirect:'error'});const data=await responseJSON(response);if(!response.ok&&!(method==='GET'&&response.status===404)){if(response.status===401)expired=true;throw Error(data.error||'HTTP '+response.status);};return data;}
+// Sync runs through the shared engine (sync.mjs): /health once per load or sign-in, v3 only when the
+// server promises v3 + no-downgrade, 409 codes handled, and a final schema check after the last await.
+let engine=null,engineAccount=null;const stopNotices=new Set();
+function syncEngine(){
+ if(engine&&engineAccount===pair)return engine;engineAccount=pair;
+ engine=createSyncEngine({account:pair,storage:localStorage,local:()=>app.cloudDoc(),apply:doc=>{applying=true;try{app.applyDoc(doc);}finally{applying=false;}},migrate:async()=>{app.migrateLibrary('cloud');return app.cloudDoc();},requireWritable,onUnauthorized:()=>{expired=true;}});
+ return engine;
+}
 async function sync(){
- if(!pair||expired||busy||accounts.busy||paused)return;busy=true;status='正在加密同步…';repaintStatus();const local=app.cloudDoc();
+ if(!pair||expired||busy||accounts.busy||paused)return;busy=true;status='正在加密同步…';repaintStatus();
  try{
- const before=JSON.parse(localStorage.getItem('shixu-sync-baseline')||JSON.stringify(empty()));let cloud=await request('GET');const remote=cloud.envelope?await decrypt(cloud.envelope,pair.token):empty();localStorage.setItem('shixu-sync-remote',JSON.stringify(remote));
- const merged=merge(before,local,remote);if(!cloud.envelope||canonical(merged)!==canonical(remote))cloud=await request('PUT',await encrypt(merged,pair.token),cloud.revision);
- localStorage.setItem('shixu-sync-remote',JSON.stringify(merged));const final=merge(local,app.cloudDoc(),merged);applying=true;try{app.applyDoc(final);}finally{applying=false;}
- localStorage.setItem('shixu-sync-baseline',JSON.stringify(merged));status='已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});lastSync=Date.now();
+  const result=await syncEngine().run();
+  if(result.state==='synced'){status='已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});lastSync=Date.now();}
+  else{status=result.message;if(result.state==='stopped'&&!stopNotices.has(result.message)){stopNotices.add(result.message);app.toast(result.message);}}
  }catch(e){if(e.conflict){paused=true;localStorage.setItem('shixu-sync-paused','true');}status='同步未完成：'+e.message;app.toast(status);}finally{busy=false;repaintStatus();window.dispatchEvent(new Event('shixu-sync-finished'));}
 }
 document.addEventListener('click',async e=>{
@@ -145,12 +160,17 @@ document.addEventListener('click',async e=>{
  case'plan':app.plan();app.editAssistantDraft('帮我拆解待办：');break;
  case'schedule':app.schedule();break;case'conflicts':send('检查日程冲突');break;
  case'sync':if(paused)accounts.open();else await sync();break;
+ case'nickname-save':{const value=nicknames.save(document.getElementById('nickname-input')?.value||'',chatOwner());app.toast(value?'昵称已保存在本机':'已清除昵称');app.render();break;}
+ case'banner-pick':bannerInput.value='';bannerInput.click();break;
+ case'banner-adjust':{const owner=chatOwner(),current=await loadBanner(owner);if(!current)throw Error('当前没有自选横幅');openBannerEditor({owner,url:current.url,width:current.width,height:current.height,framing:readFraming(owner)});break;}
+ case'banner-restore':{if(!await window.ShixuConfirm('恢复默认夜空横幅？已选的照片会从本机删除。'))break;const owner=chatOwner();await bannerStore('readwrite',s=>s.delete(owner));try{localStorage.removeItem('shixu-banner-framing:'+owner)}catch{}dropBanner(owner);paintBanners();app.toast('已恢复默认横幅');break;}
+ case'banner-save':await saveBannerEdit();break;
  case'keep-local':case'keep-cloud':if(!await window.ShixuConfirm('处理前请导出两端备份。确认保留'+(action==='keep-cloud'?'云端':'本机')+'版本？'))break;const remote=JSON.parse(localStorage.getItem('shixu-sync-remote'));if(!remote)throw Error('没有保留的云端版本');if(action==='keep-cloud'){applying=true;try{app.applyDoc(remote);}finally{applying=false;}}localStorage.setItem('shixu-sync-baseline',JSON.stringify(remote));paused=false;localStorage.removeItem('shixu-sync-paused');await sync();accounts.open();break;
  }}catch(error){app.toast(error.message);}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-web-action=chat-latest]');if(b){const chat=b.parentElement.querySelector('.web-chat');chat.scrollTop=chat.scrollHeight;b.remove();}});
 document.addEventListener('input',e=>{if(e.target.matches('.web-chat-form textarea'))chatDraft=e.target.value;});
-document.addEventListener('submit',e=>{if(e.target.matches('.web-chat-form')){e.preventDefault();send(e.target.querySelector('textarea').value);}});
+document.addEventListener('submit',e=>{if(e.target.matches('.web-chat-form')){e.preventDefault();send(e.target.querySelector('textarea').value);}else if(e.target.matches('[data-nickname-form]')){e.preventDefault();e.target.querySelector('[data-web-action=nickname-save]')?.click();}});
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'&&e.target.closest('.web-chat-form')){e.preventDefault();send(e.target.value);}});
 app.syncNow=sync;
 let changeSyncTimer;
@@ -158,4 +178,60 @@ function queueSync(){clearTimeout(changeSyncTimer);changeSyncTimer=setTimeout(()
 window.addEventListener('shixu-change',()=>{if(!applying)queueSync();});
 if('serviceWorker'in navigator&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('./sw.js').catch(()=>{});
 setInterval(()=>{if(!document.hidden)sync();},60000);window.addEventListener('online',()=>sync());
+// Today banner photo: device-only per account owner, kept in IndexedDB (never in the document, sync or backups).
+const BANNER_INPUT_MAX=25*1024*1024,BANNER_EDGE=2048;
+function bannerStore(mode,run){return new Promise((resolve,reject)=>{let open;try{open=indexedDB.open('shixu-local',1);}catch{reject(Error('此浏览器无法在本机保存横幅'));return;}open.onupgradeneeded=()=>open.result.createObjectStore('banner');open.onerror=()=>reject(Error('此浏览器无法在本机保存横幅'));open.onsuccess=()=>{const db=open.result;let request;try{const tx=db.transaction('banner',mode);request=run(tx.objectStore('banner'));tx.oncomplete=()=>{db.close();resolve(request?.result);};tx.onerror=tx.onabort=()=>{db.close();reject(Error('本机存储空间不足或不可用，横幅未保存'));};}catch(e){db.close();reject(e);}};});}
+const banners=new Map();
+function imageSize(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve({width:img.naturalWidth,height:img.naturalHeight});img.onerror=()=>reject(Error('横幅图片无效'));img.src=url;});}
+function loadBanner(owner){if(!banners.has(owner))banners.set(owner,bannerStore('readonly',s=>s.get(owner)).then(async blob=>{if(!(blob instanceof Blob))return null;const url=URL.createObjectURL(blob);try{return {url,...await imageSize(url)};}catch{URL.revokeObjectURL(url);return null;}}).catch(()=>null));return banners.get(owner);}
+function dropBanner(owner){const cached=banners.get(owner);banners.delete(owner);cached?.then(v=>v&&URL.revokeObjectURL(v.url));}
+function readFraming(owner){try{return workbenchLayout.framing(JSON.parse(localStorage.getItem('shixu-banner-framing:'+owner)||'{}'));}catch{return workbenchLayout.framing();}}
+function placePhoto(host,img,size,framing){const r=workbenchLayout.drawRect(framing,size,{width:host.clientWidth,height:host.clientHeight});Object.assign(img.style,{left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'});}
+// Only repositions on size changes (no per-frame work).
+const bannerResize=new ResizeObserver(entries=>{for(const entry of entries){const host=entry.target,img=host.querySelector('.duo-banner-photo');if(img&&host._bannerSize&&!img.hidden)placePhoto(host,img,host._bannerSize,host._bannerFraming);}});
+let paintToken=0;
+async function paintBanners(){
+ const owner=chatOwner(),token=++paintToken,current=await loadBanner(owner);if(token!==paintToken||owner!==chatOwner())return;
+ bannerResize.disconnect();const framing=current?readFraming(owner):null;
+ for(const host of document.querySelectorAll('[data-banner]')){const img=host.querySelector('.duo-banner-photo');host.classList.toggle('has-photo',!!current);if(!current){img.hidden=true;img.removeAttribute('src');continue;}if(img.getAttribute('src')!==current.url)img.src=current.url;img.hidden=false;host._bannerSize=current;host._bannerFraming=framing;placePhoto(host,img,current,framing);bannerResize.observe(host);}
+ document.querySelectorAll('[data-web-action=banner-adjust],[data-web-action=banner-restore]').forEach(b=>b.hidden=!current);
+ document.querySelectorAll('[data-banner-status]').forEach(e=>e.textContent=current?'当前横幅：本机照片':'默认夜空横幅');
+}
+const bannerInput=document.createElement('input');bannerInput.type='file';bannerInput.accept='image/*';bannerInput.hidden=true;document.body.append(bannerInput);
+// Re-encode in the browser: longest edge 2048 px JPEG; the canvas copy carries no EXIF/GPS metadata.
+async function prepareBanner(file){
+ if(!file||!/^image\//.test(file.type))throw Error('请选择一张图片');if(file.size<=0||file.size>BANNER_INPUT_MAX)throw Error('请选择不超过 25MB 的照片');
+ let bitmap;try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});}catch{throw Error('无法读取这张图片');}
+ const scale=Math.min(1,BANNER_EDGE/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ for(const quality of [.86,.75,.6]){const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',quality));if(blob&&blob.size<=4*1024*1024)return {blob,width:canvas.width,height:canvas.height};}
+ throw Error('照片处理后仍然过大，请换一张');
+}
+bannerInput.addEventListener('change',async()=>{const file=bannerInput.files[0],owner=chatOwner();if(!file)return;try{const prepared=await prepareBanner(file);if(owner!==chatOwner())return;openBannerEditor({owner,blob:prepared.blob,url:URL.createObjectURL(prepared.blob),width:prepared.width,height:prepared.height,framing:workbenchLayout.framing()});}catch(e){app.toast(e.message);}});
+// Region editor: drag + zoom 1–3×, live wide and narrow previews; nothing is written until 保存.
+let bannerEdit=null;
+function openBannerEditor(edit){
+ const L=workbenchLayout;
+ app.bannerModal(`<div class="banner-editor"><div class="banner-edit-frame" tabindex="0" role="application" aria-label="拖动选择显示区域，方向键微调，加减号缩放"><img src="${edit.url}" alt="" draggable="false"></div><label class="banner-zoom"><span>缩放</span><input id="banner-zoom" type="range" min="${L.ZOOM_MIN}" max="${L.ZOOM_MAX}" step="0.05" value="${edit.framing.zoom}"><output id="banner-zoom-value">${edit.framing.zoom.toFixed(1)}×</output></label><div class="banner-edit-previews"><figure><div class="banner-preview wide"><img src="${edit.url}" alt=""></div><figcaption>宽版预览</figcaption></figure><figure><div class="banner-preview narrow"><img src="${edit.url}" alt=""></div><figcaption>窄版预览</figcaption></figure></div><p class="small muted">拖动图片选择要显示的部分；点“保存”后才会写入本机当前账户。</p></div>`,edit.blob?'选择横幅显示区域':'调整显示区域',`<button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-web-action="banner-save">保存</button>`);
+ bannerEdit=edit;
+ const frame=document.querySelector('.banner-edit-frame'),zoom=document.getElementById('banner-zoom');if(!frame)return;
+ const size={width:edit.width,height:edit.height},hosts=[frame,...document.querySelectorAll('.banner-preview')];
+ const paint=()=>{for(const host of hosts)placePhoto(host,host.querySelector('img'),size,edit.framing);zoom.value=edit.framing.zoom;document.getElementById('banner-zoom-value').textContent=edit.framing.zoom.toFixed(1)+'×';};
+ const editResize=new ResizeObserver(paint);hosts.forEach(host=>editResize.observe(host));edit.stop=()=>editResize.disconnect();
+ let drag=null;
+ frame.addEventListener('pointerdown',e=>{frame.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,start:edit.framing,drawn:L.drawRect(edit.framing,size,{width:frame.clientWidth,height:frame.clientHeight})};});
+ frame.addEventListener('pointermove',e=>{if(!drag)return;edit.framing=L.dragged(drag.start,e.clientX-drag.x,e.clientY-drag.y,drag.drawn);paint();});
+ const end=()=>{drag=null;};frame.addEventListener('pointerup',end);frame.addEventListener('pointercancel',end);
+ frame.addEventListener('wheel',e=>{e.preventDefault();edit.framing=L.framing({...edit.framing,zoom:edit.framing.zoom-e.deltaY*.002});paint();},{passive:false});
+ frame.addEventListener('keydown',e=>{const step={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[e.key];if(step){e.preventDefault();edit.framing=L.framing({...edit.framing,focusX:edit.framing.focusX+step[0],focusY:edit.framing.focusY+step[1]});paint();}else if(e.key==='+'||e.key==='='||e.key==='-'){e.preventDefault();edit.framing=L.framing({...edit.framing,zoom:edit.framing.zoom+(e.key==='-'?-.1:.1)});paint();}});
+ zoom.addEventListener('input',()=>{edit.framing=L.framing({...edit.framing,zoom:Number(zoom.value)});paint();});
+ paint();
+}
+new MutationObserver(()=>{if(bannerEdit&&!document.querySelector('.banner-dialog')){bannerEdit.stop?.();if(bannerEdit.blob&&!bannerEdit.saved)URL.revokeObjectURL(bannerEdit.url);bannerEdit=null;}}).observe(document.getElementById('modal-root'),{childList:true});
+async function saveBannerEdit(){
+ const edit=bannerEdit;if(!edit)return;if(edit.owner!==chatOwner()){app.closeModal(true);throw Error('账户已变化，横幅未保存');}
+ if(edit.blob){await bannerStore('readwrite',s=>s.put(edit.blob,edit.owner));dropBanner(edit.owner);edit.saved=true;}
+ try{localStorage.setItem('shixu-banner-framing:'+edit.owner,JSON.stringify(edit.framing));}catch{throw Error('本机存储空间不足，显示区域未保存');}
+ app.closeModal(true);paintBanners();app.toast(edit.blob?'横幅已保存在本机当前账户':'显示区域已更新');
+}
 app.render();renderChat();if(location.hash==='#account')accounts.open();if(pair)sync();

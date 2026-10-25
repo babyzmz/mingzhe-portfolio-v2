@@ -1,4 +1,4 @@
-import{createLiveOrb}from'./live-orb.mjs?v=duo18a-20261024';
+import{createLiveOrb}from'./live-orb.mjs?v=duo19-20261025';
 export function orbMarkup(){return '<span class="assistant-orb" data-assistant-orb data-preserve-visual="xiaoshi" aria-hidden="true"><span class="orb-fallback"><i></i><i></i></span><canvas></canvas></span>';}
 // A single reusable physical canvas keeps its phase across page and panel changes.
 export function installAssistantOrbs(){
