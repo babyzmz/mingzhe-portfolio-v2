@@ -45,10 +45,7 @@
   html{scroll-behavior:smooth}
   html.locked{overflow:hidden}
   body{
-    margin:0;background:
-      radial-gradient(90% 52% at 12% 0%,rgba(255,190,70,.28),transparent 55%),
-      radial-gradient(80% 46% at 88% 12%,rgba(255,80,90,.22),transparent 55%),
-      linear-gradient(180deg,#c8102e 0%,#a80e24 42%,#9c0d22 100%);
+    margin:0;background:linear-gradient(165deg,#d11e36 0%,#c8102e 40%,#9c0d22 70%,#6e0a1a 100%);
     background-color:var(--ink);color:var(--ivory);
     font-family:var(--serif);font-weight:400;
     overflow-x:hidden;
@@ -68,20 +65,10 @@
     background:linear-gradient(90deg,var(--gold),var(--gold-hi));
     z-index:60;box-shadow:0 0 12px rgba(201,163,95,.55)}
 
-  /* ---------- chapter dots ---------- */
-  #dots{position:fixed;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);
-    z-index:55;display:flex;flex-direction:column;gap:2px;opacity:0;pointer-events:none;transition:opacity 1s ease .2s}
-  body.entered #dots{opacity:1;pointer-events:auto}
-  #dots button{width:44px;height:44px;display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:0 4px 0 0}
-  #dots .lbl{font-size:11px;letter-spacing:.34em;color:var(--ivory-faint);opacity:0;transform:translateX(4px);transition:.35s var(--ease)}
-  #dots .pt{width:5px;height:5px;border-radius:50%;border:1px solid var(--gold);flex:none;transition:.35s var(--ease)}
-  #dots button.on .pt{background:var(--gold);box-shadow:0 0 10px rgba(201,163,95,.8);transform:scale(1.25)}
-  #dots button.on .lbl{color:var(--gold-hi)}
-  @media (hover:hover){ #dots button:hover .lbl{opacity:1;transform:none} }
-  @media (max-width:640px){ #dots .lbl{display:none} #dots button{width:36px;height:36px} }
+
 
   /* ---------- music toggle ---------- */
-  #musicBtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+  #musicBtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));
     z-index:56;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold-dim);
     background:rgba(127,10,26,.62);backdrop-filter:blur(6px);
     display:flex;align-items:center;justify-content:center;gap:2.5px;
@@ -98,7 +85,7 @@
   #veil{position:fixed;inset:0;z-index:100}
   #veil .half{position:absolute;top:0;bottom:0;width:50.5%;overflow:hidden;background:
     radial-gradient(110% 90% at 50% 0%,#ff3b4e 0%,#d11e36 38%,#9c0d22 78%);
-    transition:transform 1.5s var(--ease) .15s}
+    transition:transform 1.15s var(--ease)}
   #veil .half.left{left:0;border-right:1px solid rgba(255,220,130,.28)}
   #veil .half.right{right:0}
   /* cover background photo (photo 8): one continuous image split across the two
@@ -117,11 +104,11 @@
   #veil .core .for{margin-top:20px;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:var(--ivory-faint)}
   #veil .core .names{margin-top:14px;font-size:clamp(21px,5.6vw,27px);font-weight:600;letter-spacing:.42em;text-indent:.42em;color:var(--ivory)}
   #veil .core .date{margin-top:16px;font-family:var(--latin);font-size:15px;letter-spacing:.4em;text-indent:.4em;color:var(--ivory-soft)}
-  .sealbtn{margin-top:46px;position:relative;width:104px;height:104px;border-radius:50%;flex:none}
+  .sealbtn{margin-top:46px;position:relative;width:96px;height:96px;border-radius:50%;flex:none}
   .sealbtn .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold-dim);animation:breathe 2.8s ease-in-out infinite}
   .sealbtn .ring.r2{animation-delay:1.4s}
   @keyframes breathe{0%{transform:scale(1);opacity:.9}70%{transform:scale(1.22);opacity:0}100%{transform:scale(1.22);opacity:0}}
-  .sealbtn .disc{position:absolute;inset:14px;border-radius:50%;
+  .sealbtn .disc{position:absolute;inset:13px;border-radius:50%;
     background:radial-gradient(circle at 34% 30%,#e6c37c,#b98f45 58%,#8a6527);
     box-shadow:0 10px 34px rgba(0,0,0,.6),inset 0 1px 2px rgba(255,244,214,.65),inset 0 -6px 14px rgba(70,48,10,.55);
     display:flex;align-items:center;justify-content:center;
@@ -129,6 +116,7 @@
   .sealbtn:active .disc{transform:scale(.93)}
   #veil .core .hint{margin-top:26px;font-size:12.5px;letter-spacing:.44em;text-indent:.44em;color:var(--ivory-soft)}
   #veil .core .hint b{color:var(--gold-hi);font-weight:600}
+  #veil .core .cover-bottom{margin-top:20px;font-size:12px;letter-spacing:.3em;text-indent:.3em;color:var(--ivory-faint)}
   #veil.gone{display:none}
 
   /* ================= SHARED ================= */
@@ -236,35 +224,22 @@
   #date{padding:130px 0 120px;background:
     radial-gradient(62% 42% at 50% 0%,rgba(255,210,90,.20),transparent 62%),
     linear-gradient(180deg,#9c0d22,#d11e36 30%,#c8102e 70%,#9c0d22);text-align:center;overflow:hidden}
-  .bigdate{margin-top:56px;font-family:var(--latin);font-weight:500;line-height:.95;
-    font-size:clamp(74px,19vw,168px);letter-spacing:.04em;color:var(--ivory);
-    display:flex;justify-content:center;align-items:baseline;gap:.08em}
-  .bigdate .dot{color:var(--gold)}
-  .date-meta{margin-top:30px;font-size:15.5px;letter-spacing:.42em;text-indent:.42em;color:var(--ivory)}
-  .date-meta .lunar{color:var(--gold-hi)}
-  .date-sub{margin-top:12px;font-family:var(--latin);font-size:12.5px;letter-spacing:.5em;text-indent:.5em;text-transform:uppercase;color:var(--ivory-faint)}
-  .cal{margin:56px auto 0;max-width:340px;border:1px solid var(--line);padding:22px 20px 16px;background:rgba(255,248,231,.10);box-shadow:0 18px 44px rgba(90,4,16,.28)}
-  .cal .cal-h{font-family:var(--latin);letter-spacing:.34em;font-size:13px;color:var(--gold-hi);margin-bottom:14px}
-  .cal table{width:100%;border-collapse:collapse;font-family:var(--latin);font-size:13.5px}
-  .cal th{font-weight:500;color:var(--ivory-faint);font-size:11px;letter-spacing:.14em;padding:5px 0}
-  .cal td{padding:5px 0;color:var(--ivory-soft);text-align:center}
-  .cal td.dim{color:rgba(255,248,231,.38)}
-  .cal td.wed{position:relative;color:#241a06;font-weight:600;z-index:1}
-  .cal td.wed::before{content:"";position:absolute;inset:1px 6px;background:linear-gradient(160deg,#e2bd76,#b28a44);border-radius:50%;z-index:-1;box-shadow:0 4px 14px rgba(201,163,95,.4)}
   .count{margin-top:64px}
-  .count .cap{font-size:12px;letter-spacing:.55em;text-indent:.55em;color:var(--ivory-faint)}
-  .count .nums{margin-top:20px;display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,3vw,22px)}
-  .count .cell{min-width:64px}
-  .count .n{font-family:var(--latin);font-size:clamp(40px,10vw,58px);font-weight:500;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums}
-  .count .u{margin-top:9px;font-size:11px;letter-spacing:.4em;text-indent:.4em;color:var(--gold)}
-  .count .sep{font-family:var(--latin);font-size:clamp(30px,8vw,44px);color:var(--gold-dim);line-height:1.15}
-  .count .today-note{display:none;margin-top:22px;font-family:var(--hand);font-size:24px;color:var(--gold-hi);letter-spacing:.2em}
+  .count .nums{display:flex;justify-content:center;gap:10px}
+  .count .cell{width:68px;padding:14px 0 12px;border:1px solid var(--line);background:rgba(255,248,231,.08)}
+  .count .n{font-family:var(--latin);font-size:26px;font-weight:500;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums}
+  .count .u{margin-top:8px;font-size:11px;letter-spacing:.4em;text-indent:.4em;color:var(--gold)}
+  .count .count-line{margin-top:26px;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:var(--ivory-soft)}
+  .count .btn{margin-top:22px}
+  .date-rings{max-width:560px;margin:48px auto 0;aspect-ratio:4/3;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 
   /* ================= VENUE ================= */
   #venue{padding:130px 0 120px;background:
     radial-gradient(58% 38% at 88% 6%,rgba(255,200,80,.18),transparent 60%),
     linear-gradient(180deg,#a80e24 0%,#b8122a 55%,#9c0d22 100%)}
-  .plaque{margin:64px auto 0;max-width:680px;border:1px solid var(--line);position:relative;
+  .venue-arch{max-width:680px;margin:64px auto 0;aspect-ratio:4/3;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .venue-arch img{object-position:center 12%}
+  .plaque{margin:28px auto 0;max-width:680px;border:1px solid var(--line);position:relative;
     padding:clamp(38px,7vw,60px) clamp(24px,6vw,58px);text-align:center;
     background:linear-gradient(180deg,rgba(255,248,231,.12),rgba(255,248,231,.03) 55%);box-shadow:0 22px 54px rgba(90,4,16,.30)}
   .plaque::before{content:"";position:absolute;inset:9px;border:1px solid rgba(201,163,95,.13);pointer-events:none}
@@ -284,25 +259,16 @@
     radial-gradient(60% 40% at 12% 20%,rgba(255,205,85,.20),transparent 60%),
     radial-gradient(50% 36% at 90% 82%,rgba(255,100,110,.16),transparent 60%),
     linear-gradient(180deg,#c8102e 0%,#a80e24 100%)}
-  .flow-list{margin:70px auto 0;max-width:560px;position:relative;padding-left:8px}
-  .flow-list::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;
+  .flow-list{margin:70px auto 0;max-width:560px;position:relative}
+  .flow-list::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;
     background:linear-gradient(180deg,transparent,var(--gold-dim) 12%,var(--gold-dim) 88%,transparent)}
-  .flow-item{position:relative;width:50%;padding:0 40px 52px 0;text-align:right}
-  .flow-item:nth-child(even){margin-left:50%;padding:0 0 52px 40px;text-align:left}
+  .flow-item{position:relative;padding:0 0 44px 34px;text-align:left}
   .flow-item:last-child{padding-bottom:0}
-  .flow-item .pin{position:absolute;top:8px;right:-5.5px;width:11px;height:11px;border-radius:50%;
+  .flow-item .pin{position:absolute;top:9px;left:1px;width:9px;height:9px;transform:rotate(45deg);
     border:1px solid var(--gold);background:var(--ink);z-index:1}
-  .flow-item:nth-child(even) .pin{right:auto;left:-5.5px}
   .flow-item .t{font-family:var(--latin);font-size:27px;font-weight:500;color:var(--gold-hi);letter-spacing:.06em}
   .flow-item .h{margin-top:7px;font-size:17.5px;font-weight:600;letter-spacing:.3em}
-  .flow-item:nth-child(odd) .h{text-indent:.3em}
   .flow-item .d{margin-top:8px;font-size:13px;line-height:1.95;letter-spacing:.12em;color:var(--ivory-faint)}
-  @media (max-width:640px){
-    .flow-list::before{left:5px}
-    .flow-item,.flow-item:nth-child(even){width:100%;margin-left:0;text-align:left;padding:0 0 44px 34px}
-    .flow-item .pin,.flow-item:nth-child(even) .pin{left:0;right:auto}
-    .flow-item:nth-child(odd) .h{text-indent:0}
-  }
 
   /* ================= RSVP ================= */
   #rsvp{padding:130px 0 120px;background:
@@ -335,20 +301,15 @@
   .rsvp-note{margin-top:22px;text-align:center;font-size:12px;letter-spacing:.2em;line-height:2;color:var(--ivory-faint)}
 
   /* ================= FINALE ================= */
-  #finale{min-height:100svh;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;text-align:center}
-  #finale .bg{position:absolute;inset:0}
-  #finale .bg img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
-  #finale .shade{position:absolute;inset:0;background:linear-gradient(180deg,var(--ink) 0%,rgba(156,13,34,.10) 26%,rgba(140,10,28,.28) 52%,rgba(127,10,26,.78) 76%,rgba(127,10,26,.95) 92%,var(--ink) 100%)}
-  #finale .inner{position:relative;z-index:2;padding:120px 24px calc(74px + env(safe-area-inset-bottom));max-width:760px}
-  #finale .thanks{font-family:var(--hand);font-size:clamp(38px,9.6vw,58px);color:var(--ivory);letter-spacing:.1em;text-shadow:0 6px 40px rgba(0,0,0,.8)}
-  #finale .line{margin:26px auto 0;width:56px;height:1px;background:var(--gold)}
-  #finale .sub{margin-top:26px;font-size:14.5px;letter-spacing:.34em;text-indent:.2em;line-height:2.2;color:var(--ivory-soft)}
-  #finale .names{margin-top:30px;font-size:16px;font-weight:600;letter-spacing:.44em;text-indent:.44em}
-  #finale .dt{margin-top:12px;font-family:var(--latin);font-size:13px;letter-spacing:.42em;text-indent:.42em;color:var(--gold-hi)}
-  #finale .again{margin-top:38px}
+  #finale{padding:110px 0 130px;text-align:center}
+  .finale-card{max-width:420px;margin:0 auto;aspect-ratio:3/4;border-radius:12px;
+    border:1px solid rgba(232,198,106,.65);outline:1px solid rgba(232,198,106,.25);outline-offset:6px;
+    box-shadow:0 34px 80px rgba(0,0,0,.55)}
+  .finale-expect{margin-top:36px;font-family:var(--hand);font-size:clamp(30px,7vw,42px);color:var(--ivory);letter-spacing:.12em}
+  .finale-date{margin-top:14px;font-family:var(--latin);font-size:13px;letter-spacing:.42em;text-indent:.42em;color:var(--gold-hi)}
 
   footer{padding:34px 20px calc(40px + env(safe-area-inset-bottom));text-align:center;background:#7f0a1a}
-  footer .f1{font-family:var(--latin);font-size:11px;letter-spacing:.5em;text-indent:.5em;text-transform:uppercase;color:var(--ivory-faint)}
+  footer .f-main{font-size:14px;letter-spacing:.3em;color:var(--ivory-soft)}
   footer .f2{margin-top:12px;font-size:11.5px;letter-spacing:.3em;color:rgba(255,248,231,.52)}
 
   /* ---------- toast ---------- */
@@ -360,25 +321,31 @@
 
 
   /* ================= MOMENTS / GALLERY ================= */
-  #moments{padding:130px 0 120px;background:
-    radial-gradient(60% 40% at 88% 12%,rgba(255,205,85,.18),transparent 60%),
-    linear-gradient(180deg,#a80e24 0%,#c8102e 55%,#9c0d22 100%)}
-  .gallery{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 18px;-webkit-overflow-scrolling:touch}
-  .gallery::-webkit-scrollbar{height:4px}
-  .gallery::-webkit-scrollbar-thumb{background:rgba(232,198,106,.5);border-radius:4px}
-  .gallery figure{flex:0 0 74vw;max-width:420px;scroll-snap-align:center;margin:0}
-  .gallery figure.small{flex:0 0 46vw;max-width:250px}
-  .gallery figure .frame-img{aspect-ratio:3/4;height:100%}
-  .gallery figure.landscape .frame-img{aspect-ratio:3/2}
-  .gallery figcaption{margin-top:12px;font-size:12px;letter-spacing:.3em;color:var(--ivory-faint);text-align:center}
-  .gallery-hint{margin-top:6px;text-align:center;font-size:12px;letter-spacing:.25em;color:var(--ivory-faint)}
-  #lightbox{position:fixed;inset:0;z-index:80;background:rgba(10,2,4,.94);display:none;align-items:center;justify-content:center}
+  #moments{padding:48px 0}
+  .moments-head{text-align:center}
+  .m-kicker{font-family:var(--latin);font-size:11px;letter-spacing:.45em;text-indent:.45em;text-transform:uppercase;color:var(--gold);opacity:.85}
+  .m-sub{margin-top:10px;font-family:var(--latin);font-style:italic;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:var(--gold-hi)}
+  .m-title{margin:14px 0 0;font-size:30px;font-weight:600;letter-spacing:.35em;text-indent:.35em;color:var(--ivory)}
+  .m-div{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .m-div .line{width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .m-div .line:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .m-div .dia{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:none}
+  .m-hint{margin-top:20px;font-size:13px;letter-spacing:.2em;text-indent:.2em;color:var(--gold);opacity:.85}
+  .gallery{margin-top:36px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .gallery::-webkit-scrollbar{display:none}
+  .gallery figure{flex:0 0 72%;max-width:290px;height:330px;scroll-snap-align:center;margin:0}
+  .gallery figure.small{flex:0 0 52%;max-width:210px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gallery figure .frame-img{height:100%;border:1px solid rgba(169,126,20,.55);outline:1px solid rgba(169,126,20,.28);outline-offset:5px;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .gallery figure.small .frame-img{width:138px;height:207px;flex:none}
+  .gallery figure.small figcaption{margin-top:14px;font-size:12px;letter-spacing:.35em;color:var(--gold);opacity:.85;text-align:center}
+  #lightbox{position:fixed;inset:0;z-index:80;background:rgba(28,4,10,.97);display:none;align-items:center;justify-content:center;flex-direction:column}
   #lightbox.show{display:flex}
-  #lightbox img{max-width:94vw;max-height:78vh;object-fit:contain;border:1px solid rgba(232,198,106,.6)}
-  #lightbox .lb-count{position:absolute;top:18px;left:0;right:0;text-align:center;font-family:var(--latin);letter-spacing:.3em;color:var(--gold)}
+  #lightbox img{max-width:94vw;max-height:78vh;object-fit:contain;border:1px solid rgba(169,126,20,.55);outline:1px solid rgba(169,126,20,.28);outline-offset:5px;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  #lightbox.small img{width:68%;max-width:300px;aspect-ratio:2/3}
+  #lightbox .lb-count{margin-top:18px;text-align:center;font-family:var(--latin);font-size:14px;letter-spacing:.3em;color:var(--gold);opacity:.85}
   #lightbox .lb-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,198,106,.7);background:rgba(0,0,0,.4);color:var(--gold);font-size:20px}
   #lb-prev{left:10px}#lb-next{right:10px}
-  #lb-close{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(232,198,106,.7);background:transparent;color:var(--gold);font-size:18px}
+  #lb-close{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,198,106,.7);background:transparent;color:var(--gold);font-size:18px}
 
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
@@ -398,29 +365,20 @@
   <div class="half left"><div class="half-photo"></div></div>
   <div class="half right"><div class="half-photo"></div></div>
   <div class="core">
-    <div class="topline">The Wedding Invitation</div>
-    <div class="for">谨 订 于</div>
+    <div class="topline">WEDDING INVITATION</div>
+    <div class="for">喜 帖</div>
     <div class="names">张明哲 · 张韵博</div>
     <div class="date">2026 · 12 · 26</div>
     <button class="sealbtn" id="openBtn" aria-label="拆封，打开请柬">
       <span class="ring"></span><span class="ring r2"></span>
       <span class="disc">启</span>
     </button>
-    <div class="hint">轻 触 金 印 · <b>拆 封 启 信</b></div>
+    <div class="hint">轻 触 金 印 · <b>启 封 请 柬</b></div>
+    <div class="cover-bottom">谨订于 2026年12月26日 · 敬备喜宴</div>
   </div>
 </div>
 
-<!-- chapter dots -->
-<nav id="dots" aria-label="章节导航">
-  <button data-to="hero" class="on"><span class="lbl">序章</span><span class="pt"></span></button>
-  <button data-to="letter"><span class="lbl">信</span><span class="pt"></span></button>
-  <button data-to="date"><span class="lbl">日期</span><span class="pt"></span></button>
-  <button data-to="venue"><span class="lbl">地点</span><span class="pt"></span></button>
-  <button data-to="flow"><span class="lbl">流程</span><span class="pt"></span></button>
-  <button data-to="moments"><span class="lbl">时刻</span><span class="pt"></span></button>
-  <button data-to="rsvp"><span class="lbl">回函</span><span class="pt"></span></button>
-  <button data-to="finale"><span class="lbl">尾声</span><span class="pt"></span></button>
-</nav>
+
 
 <button id="musicBtn" aria-label="播放或暂停背景音乐" aria-pressed="false">
   <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
@@ -478,41 +436,46 @@
     </div>
   </section>
 
-  <!-- ============ II · THE DATE ============ -->
+  <!-- ============ II · COUNTDOWN ============ -->
   <section id="date">
     <div class="wrap">
-      <div class="chap rv"><span class="rule"></span><span class="no">Chapter II</span><span class="en">Save The Date</span><span class="rule r"></span></div>
-      <h2 class="title rv d1">把这一天，留给我们</h2>
-      <div class="bigdate rv d1" aria-label="2026年12月26日"><span>12</span><span class="dot">·</span><span>26</span></div>
-      <div class="date-meta rv d2">二〇二六年十二月廿六日 &nbsp;·&nbsp; 星期六 &nbsp;·&nbsp; <span class="lunar" id="lunar">农历十一月十八</span></div>
-      <div class="date-sub rv d2">Saturday · December 26 · 2026 · 11:00 AM（暂定）</div>
-
-      <div class="cal rv d2" aria-label="2026年12月日历">
-        <div class="cal-h">DECEMBER · 2026</div>
-        <table id="calTable"></table>
-      </div>
-
+      <div class="chap rv"><span class="rule"></span><span class="no">Chapter II</span><span class="en">Counting The Days</span><span class="rule r"></span></div>
+      <h2 class="title rv d1">倒计时</h2>
       <div class="count rv d2">
-        <div class="cap">距 离 婚 礼 还 有</div>
         <div class="nums" role="timer" aria-label="婚礼倒计时">
-          <div class="cell"><div class="n" id="cd-d">—</div><div class="u">天 DAYS</div></div>
-          <div class="sep">:</div>
-          <div class="cell"><div class="n" id="cd-h">—</div><div class="u">时 HRS</div></div>
-          <div class="sep">:</div>
-          <div class="cell"><div class="n" id="cd-m">—</div><div class="u">分 MIN</div></div>
-          <div class="sep">:</div>
-          <div class="cell"><div class="n" id="cd-s">—</div><div class="u">秒 SEC</div></div>
+          <div class="cell"><div class="n" id="cd-d">—</div><div class="u">天</div></div>
+          <div class="cell"><div class="n" id="cd-h">—</div><div class="u">时</div></div>
+          <div class="cell"><div class="n" id="cd-m">—</div><div class="u">分</div></div>
+          <div class="cell"><div class="n" id="cd-s">—</div><div class="u">秒</div></div>
         </div>
-        <div class="today-note" id="todayNote">就是今天 · 我们结婚了</div>
+        <div class="count-line">距离大喜之日 · 2026年12月26日 11:00</div>
+        <button class="btn solid" id="icsBtn">添加到日历</button>
+      </div>
+      <div class="frame-img date-rings rv d2"><img src="assets/still-life.webp" alt="红绸上的金色婚戒" /></div>
+    </div>
+  </section>
+
+  <!-- ============ III · THE DAY ============ -->
+  <section id="flow">
+    <div class="wrap">
+      <div class="chap rv"><span class="rule"></span><span class="no">Chapter III</span><span class="en">Order Of The Day</span><span class="rule r"></span></div>
+      <h2 class="title rv d1">当日流程</h2>
+      <div class="flow-list">
+        <div class="flow-item rv"><span class="pin"></span><div class="t">10:30</div><div class="h">宾客签到</div><div class="d">请提前抵达，于签到处留名入席<br />与新人合影，从容就座</div></div>
+        <div class="flow-item rv"><span class="pin"></span><div class="t">11:00</div><div class="h">婚礼仪式</div><div class="d">仪式正式开始（时间暂定）<br />交换誓言与戒指，共证此生之约</div></div>
+        <div class="flow-item rv"><span class="pin"></span><div class="t">12:00</div><div class="h">喜宴开始</div><div class="d">喜宴随即开始<br />举杯同庆，共享佳肴</div></div>
+        <div class="flow-item rv"><span class="pin"></span><div class="t">13:30</div><div class="h">合影留念</div><div class="d">与亲友合影<br />把今天的笑容都收进相册</div></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ III · THE VENUE ============ -->
+
+  <!-- ============ IV · THE VENUE ============ -->
   <section id="venue">
     <div class="wrap">
-      <div class="chap rv"><span class="rule"></span><span class="no">Chapter III</span><span class="en">The Venue</span><span class="rule r"></span></div>
+      <div class="chap rv"><span class="rule"></span><span class="no">Chapter IV</span><span class="en">The Venue</span><span class="rule r"></span></div>
       <h2 class="title rv d1">赴约的地点</h2>
+      <div class="frame-img venue-arch rv d1"><img src="assets/hero-arch.webp" alt="金色拱门" /></div>
       <div class="plaque rv d1">
         <div class="v-en">Pingzhuang · Jiuyi Zhenxuan</div>
         <div class="v-name">平庄九懿臻选</div>
@@ -525,7 +488,6 @@
           <div class="v-row"><span class="k">主人</span><span class="v">新郎 张明哲 · 新娘 张韵博</span></div>
         </div>
         <div class="venue-actions">
-          <button class="btn solid" id="icsBtn">保存到日历</button>
           <a class="btn" href="https://uri.amap.com/navigation?to=119.260463,42.038723,%E8%B5%A4%E5%B3%B0%E4%B9%9D%E6%87%BF%E7%94%84%E9%80%89%E9%85%92%E5%BA%97&amp;mode=car&amp;src=wedding&amp;coordinate=gaode&amp;callnative=1" target="_blank" rel="noopener">打开地图导航</a>
           <button class="btn" id="copyAddrBtn">复制地点</button>
         </div>
@@ -534,38 +496,27 @@
     </div>
   </section>
 
-  <!-- ============ IV · THE DAY ============ -->
-  <section id="flow">
-    <div class="wrap">
-      <div class="chap rv"><span class="rule"></span><span class="no">Chapter IV</span><span class="en">The Day</span><span class="rule r"></span></div>
-      <h2 class="title rv d1">当日流程</h2>
-      <div class="flow-list">
-        <div class="flow-item rv"><span class="pin"></span><div class="t">10:30</div><div class="h">签到迎宾</div><div class="d">请提前抵达，于签到处留名入席<br />与新人合影，从容就座</div></div>
-        <div class="flow-item rv"><span class="pin"></span><div class="t">11:00</div><div class="h">婚礼仪式</div><div class="d">仪式正式开始（时间暂定）<br />交换誓言与戒指，共证此生之约</div></div>
-        <div class="flow-item rv"><span class="pin"></span><div class="t">仪式后</div><div class="h">合影留念</div><div class="d">与亲友合影<br />把今天的笑容都收进相册</div></div>
-        <div class="flow-item rv"><span class="pin"></span><div class="t">随后</div><div class="h">喜宴开席</div><div class="d">喜宴随即开始<br />举杯同庆，共享佳肴</div></div>
-      </div>
-    </div>
-  </section>
-
-
   <!-- ============ MOMENTS · 我们的时刻 ============ -->
   <section id="moments">
     <div class="wrap">
-      <div class="chap rv"><span class="rule"></span><span class="no">Moments</span><span class="en">Our Moments</span><span class="rule r"></span></div>
-      <h2 class="title rv d1">我们的时刻</h2>
-      <div class="gallery rv d1" id="gallery">
-        <figure class="landscape"><div class="frame-img"><img src="photos/photo-2.webp" alt="花环与老爷车" loading="lazy"></div><figcaption>花环 · 老爷车</figcaption></figure>
-        <figure><div class="frame-img"><img src="photos/photo-3.webp" alt="相依" loading="lazy"></div><figcaption>相依</figcaption></figure>
-        <figure><div class="frame-img"><img src="photos/photo-4.webp" alt="头纱之下" loading="lazy" style="object-position:50% 0%"></div><figcaption>头纱之下</figcaption></figure>
-        <figure><div class="frame-img"><img src="photos/photo-5.webp" alt="水墨山水" loading="lazy"></div><figcaption>水墨山水</figcaption></figure>
-        <figure class="landscape"><div class="frame-img"><img src="photos/photo-7.webp" alt="并肩" loading="lazy"></div><figcaption>并肩</figcaption></figure>
-        <figure class="small"><div class="frame-img"><img src="photos/photo-8.webp" alt="低头闭眼" loading="lazy"></div><figcaption>低头 · 闭眼</figcaption></figure>
-        <figure><div class="frame-img"><img src="photos/photo-9.webp" alt="车边花瓣雨" loading="lazy"></div><figcaption>车边 · 花瓣雨</figcaption></figure>
-        <figure class="landscape"><div class="frame-img"><img src="photos/photo-10.webp" alt="花环相伴" loading="lazy"></div><figcaption>花环 · 相伴</figcaption></figure>
-        <figure><div class="frame-img"><img src="photos/photo-11.webp" alt="扬起的头纱" loading="lazy"></div><figcaption>扬起的头纱</figcaption></figure>
+      <div class="moments-head rv">
+        <div class="m-kicker">Interlude</div>
+        <div class="m-sub">Our Moments</div>
+        <h2 class="m-title">我们的时刻</h2>
+        <div class="m-div"><span class="line"></span><span class="dia"></span><span class="line"></span></div>
+        <div class="m-hint">左右滑动 · 轻触照片放大查看</div>
       </div>
-      <div class="gallery-hint rv d2">左右滑动查看 · 点按放大</div>
+    </div>
+    <div class="gallery rv d1" id="gallery">
+      <figure><div class="frame-img"><img src="photos/photo-2.webp" alt="花环与老爷车" loading="lazy"></div></figure>
+      <figure><div class="frame-img"><img src="photos/photo-3.webp" alt="相依" loading="lazy"></div></figure>
+      <figure><div class="frame-img"><img src="photos/photo-4.webp" alt="头纱之下" loading="lazy" style="object-position:50% 0%"></div></figure>
+      <figure><div class="frame-img"><img src="photos/photo-5.webp" alt="水墨山水" loading="lazy"></div></figure>
+      <figure><div class="frame-img"><img src="photos/photo-7.webp" alt="并肩" loading="lazy"></div></figure>
+      <figure class="small"><div class="frame-img"><img src="photos/photo-8.webp" alt="低头闭眼" loading="lazy"></div><figcaption>岁岁年年 · 安安静静</figcaption></figure>
+      <figure><div class="frame-img"><img src="photos/photo-9.webp" alt="车边花瓣雨" loading="lazy"></div></figure>
+      <figure><div class="frame-img"><img src="photos/photo-10.webp" alt="花环相伴" loading="lazy"></div></figure>
+      <figure><div class="frame-img"><img src="photos/photo-11.webp" alt="扬起的头纱" loading="lazy"></div></figure>
     </div>
   </section>
 
@@ -620,35 +571,28 @@
 
   <!-- ============ FINALE ============ -->
   <section id="finale">
-    <div class="bg"><img class="plx" data-speed="0.05" src="assets/finale.webp" alt="新人牵手走向红金花园拱门，红灯笼高挂、红牡丹环绕、金光洒落" /></div>
-    <div class="shade"></div>
-    <div class="inner">
-      <div class="thanks rv">谢谢您，读完这封信</div>
-      <div class="line rv d1"></div>
-      <p class="sub rv d1">十二月廿六日 · 平庄九懿臻选<br />我们备好酒与花，等您来</p>
-      <div class="names rv d2">张明哲 · 张韵博</div>
-      <div class="dt rv d2">2026 · 12 · 26 · 11:00</div>
-      <div class="again rv d3">
-        <button class="btn" id="replayBtn">再次拆封</button>
-        <button class="btn" id="topBtn">回到序章</button>
-      </div>
+    <div class="wrap">
+      <figure class="frame-img finale-card rv"><img src="photos/photo-7.webp" alt="新人并肩而立" /></figure>
+      <div class="finale-expect rv d1">期待与您相见</div>
+      <div class="finale-date rv d2">26 · December · 2026</div>
     </div>
   </section>
 </main>
 
+</main>
+
 <footer>
-  <div class="f1">Mingzhe &amp; Yunbo · The Wedding</div>
-  <div class="f2">二〇二六 · 冬 · 敬邀</div>
+  <div class="f-main">张明哲 · 张韵博 敬邀</div>
   <div class="f2" style="margin-top:10px"><a href="admin.html" style="color:rgba(255,248,231,.52);text-decoration:none;border-bottom:1px dotted rgba(232,198,106,.6)">新人查看回执</a></div>
 </footer>
 
 
 <div id="lightbox" role="dialog" aria-label="照片放大">
-  <div class="lb-count" id="lb-count">1 / 10</div>
   <button id="lb-close" aria-label="关闭">✕</button>
   <button class="lb-btn" id="lb-prev" aria-label="上一张">‹</button>
   <img id="lb-img" src="" alt="婚纱照放大">
   <button class="lb-btn" id="lb-next" aria-label="下一张">›</button>
+  <div class="lb-count" id="lb-count">1 / 10</div>
 </div>
 
 <div id="toast" role="status"></div>
@@ -758,20 +702,6 @@ setTimeout(function(){ veil.classList.add("gone");}, 1900);
 }
 document.documentElement.classList.add("locked");
 $("#openBtn").addEventListener("click", openVeil);
-$("#replayBtn").addEventListener("click", function(){
-opened = false;
-veil.classList.remove("gone");
-document.body.classList.add("locked");
-document.documentElement.classList.add("locked");
-window.scrollTo(0, 0);
-requestAnimationFrame(function(){ requestAnimationFrame(function(){
-veil.classList.remove("open");
-});});
-});
-$("#topBtn").addEventListener("click", function(){
-$("#hero").scrollIntoView({ behavior: reduced? "auto": "smooth"});
-});
-
 /* ---------- reveals ---------- */
 var io = new IntersectionObserver(function(entries){
 entries.forEach(function(e){
@@ -780,25 +710,7 @@ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);}
 }, { threshold: 0.16, rootMargin: "0px 0px -6% 0px"});
 $$(".rv").forEach(function(el){ io.observe(el);});
 
-/* ---------- progress + dots + parallax ---------- */
-var sections = ["hero","letter","date","venue","flow","moments","rsvp","finale"];
-var dotBtns = $$("#dots button");
-var current = 0;
-var io2 = new IntersectionObserver(function(entries){
-entries.forEach(function(e){
-if (e.isIntersecting){
-current = sections.indexOf(e.target.id);
-dotBtns.forEach(function(b, i){ b.classList.toggle("on", i === current);});
-}
-});
-}, { rootMargin: "-42% 0px -42% 0px"});
-sections.forEach(function(id){ var el = document.getElementById(id); if (el) io2.observe(el);});
-dotBtns.forEach(function(b){
-b.addEventListener("click", function(){
-var el = document.getElementById(b.getAttribute("data-to"));
-if (el) el.scrollIntoView({ behavior: reduced? "auto": "smooth"});
-});
-});
+/* ---------- progress + parallax ---------- */
 var plxEls = $$(".plx");
 var ticking = false;
 function onScroll(){
@@ -848,45 +760,7 @@ requestAnimationFrame(loop);
 })();
 })();
 
-/* ---------- lunar date ---------- */
-try {
-var lunarFmt = new Intl.DateTimeFormat("zh-Hans-CN-u-ca-chinese", { month: "long", day: "numeric"});
-var parts = lunarFmt.formatToParts(new Date(2026, 11, 26));
-var lm = "", ld = "";
-parts.forEach(function(p){ if (p.type === "month") lm = p.value; if (p.type === "day") ld = p.value;});
-var dayNum = parseInt(ld, 10);
-if (lm && !isNaN(dayNum) && dayNum >= 1 && dayNum <= 30){
-var cn = ["","一","二","三","四","五","六","七","八","九","十"];
-var dayCn;
-if (dayNum <= 10) dayCn = "初" + cn[dayNum];
-else if (dayNum < 20) dayCn = "十" + cn[dayNum - 10];
-else if (dayNum === 20) dayCn = "二十";
-else if (dayNum < 30) dayCn = "廿" + cn[dayNum - 20];
-else dayCn = "三十";
-$("#lunar").textContent = "农历" + lm + dayCn;
-}
-} catch(e) { /* keep fallback text */}
 
-/* ---------- december 2026 calendar ---------- */
-(function(){
-var tbl = $("#calTable");
-var head = "<tr><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr>";
-var first = new Date(2026, 11, 1);
-var lead = (first.getDay() + 6) % 7; // Monday-first blanks
-var days = new Date(2027, 0, 0).getDate();
-var html = head + "<tr>", cell = 0, d;
-for (var i = 0; i < lead; i++){ html += '<td class="dim">' + (30 - lead + 1 + i) + "</td>"; cell++;}
-for (d = 1; d <= days; d++){
-html += (d === 26)? '<td class="wed">26</td>': "<td>" + d + "</td>";
-cell++;
-if (cell % 7 === 0 && d < days) html += "</tr><tr>";
-}
-while (cell % 7!== 0){ html += '<td class="dim">' + (cell - lead - days + 1) + "</td>"; cell++;}
-html += "</tr>";
-tbl.innerHTML = html;
-})();
-
-/* ---------- countdown ---------- */
 var target = new Date("2026-12-26T11:00:00+08:00").getTime();
 function pad(n){ return (n < 10? "0": "") + n;}
 function tick(){
@@ -894,7 +768,6 @@ var diff = target - Date.now();
 if (diff <= 0){
 $("#cd-d").textContent = "00"; $("#cd-h").textContent = "00";
 $("#cd-m").textContent = "00"; $("#cd-s").textContent = "00";
-$("#todayNote").style.display = "block";
 return;
 }
 var d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24,
@@ -938,6 +811,7 @@ function showLb(i){
   lbIndex = (i + lbPhotos.length) % lbPhotos.length;
   lbImg.src = lbPhotos[lbIndex];
   $("#lb-count").textContent = (lbIndex + 1) + " / " + lbPhotos.length;
+  lightbox.classList.toggle("small", lbPhotos[lbIndex] === "photos/photo-8.webp");
   lightbox.classList.add("show");
 }
 $$("#gallery figure").forEach(function(fig, i){ fig.addEventListener("click", function(){ showLb(i + 1); }); });
@@ -952,10 +826,19 @@ document.addEventListener("keydown", function(e){
   if (e.key === "ArrowLeft") showLb(lbIndex - 1);
   if (e.key === "ArrowRight") showLb(lbIndex + 1);
 });
+var lbTouchX = null;
+lightbox.addEventListener("touchstart", function(e){ lbTouchX = e.changedTouches[0].clientX; }, { passive: true });
+lightbox.addEventListener("touchend", function(e){
+  if (lbTouchX === null) return;
+  var dx = e.changedTouches[0].clientX - lbTouchX;
+  lbTouchX = null;
+  if (dx > 48) showLb(lbIndex - 1);
+  else if (dx < -48) showLb(lbIndex + 1);
+}, { passive: true });
 
 /* ---------- RSVP backend (Cloudflare Worker). Fill in after deploying the Worker;
    while empty, the reply card still works exactly like v1 (copy-text fallback). ---------- */
-var RSVP_API_BASE = ""; // fill in with your Worker URL after deploying it (see DEPLOY.md)
+var RSVP_API_BASE = "https://wedding-rsvp.zmz1998.workers.dev"; // Worker 已部署（2026-12-07），D1 表 rsvps 已建，端到端测试通过
 function saveRsvp(data){
   if (!RSVP_API_BASE) return Promise.resolve(false);
   return fetch(RSVP_API_BASE.replace(/\/$/, "") + "/api/rsvp", {
