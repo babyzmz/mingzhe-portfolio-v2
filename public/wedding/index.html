@@ -816,7 +816,7 @@ lightbox.addEventListener("touchend", function(e){
 
 /* ---------- RSVP backend (Cloudflare Worker). Fill in after deploying the Worker;
    while empty, the reply card still works exactly like v1 (copy-text fallback). ---------- */
-var RSVP_API_BASE = "https://wedding-rsvp.zmz1998.workers.dev"; // Worker 已部署（2026-12-07），D1 表 rsvps 已建，端到端测试通过
+var RSVP_API_BASE = "https://fairyllm.com"; // API 走同源路由 fairyllm.com/api/*（→ wedding-rsvp Worker），微信内置浏览器可达
 function saveRsvp(data){
   if (!RSVP_API_BASE) return Promise.resolve(false);
   return fetch(RSVP_API_BASE.replace(/\/$/, "") + "/api/rsvp", {
