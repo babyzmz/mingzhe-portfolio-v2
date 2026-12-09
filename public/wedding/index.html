@@ -368,6 +368,7 @@
 <button id="musicBtn" aria-label="播放或暂停背景音乐" aria-pressed="false">
   <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
 </button>
+<audio id="bgm" src="assets/bgm.mp3" loop preload="metadata"></audio>
 
 <main>
   <!-- ============ HERO ============ -->
@@ -605,9 +606,11 @@ navigator.clipboard.writeText(text).then(done, fallback);
 } else { fallback();}
 }
 
-/* ---------- generative piano (Web Audio) ---------- */
+/* ---------- BGM: 勾指起誓 (3:04) ---------- */
+/* 文件版优先：assets/bgm.mp3，循环播放；文件加载失败时回退到生成式钢琴 */
+var bgmEl = document.getElementById("bgm");
 var AC = window.AudioContext || window.webkitAudioContext;
-var audio = { ctx:null, master:null, timer:null, on:false, step:0};
+var audio = { ctx:null, master:null, timer:null, on:false, step:0, mode:null};
 // A gentle, slow progression: Cmaj9 – Am9 – Fmaj9 – Em7 (Hz)
 var chords = [
 [130.81, 196.00, 246.94, 293.66, 329.63],
@@ -642,7 +645,7 @@ note(f, t + 1.2 + Math.random() * 3.4, 3.2, 0.028, "sine");
 }
 audio.step++;
 }
-function startMusic(){
+function startGen(){
 if (!AC) { toast("当前浏览器不支持音乐播放"); return;}
 if (!audio.ctx){
 audio.ctx = new AC();
@@ -652,17 +655,30 @@ var lp = audio.ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value
 audio.master.connect(lp); lp.connect(audio.ctx.destination);
 }
 if (audio.ctx.state === "suspended") audio.ctx.resume();
-audio.on = true;
+audio.on = true; audio.mode = "gen";
 playChord();
 clearInterval(audio.timer);
 audio.timer = setInterval(playChord, 6200);
 musicBtn.classList.add("playing"); musicBtn.setAttribute("aria-pressed", "true");
 }
+function startMusic(){
+if (bgmEl && !bgmEl.dataset.failed){
+bgmEl.volume = 0.6;
+var p = bgmEl.play();
+if (p && p.catch) p.catch(function(){ startGen(); });
+audio.on = true; audio.mode = "file";
+musicBtn.classList.add("playing"); musicBtn.setAttribute("aria-pressed", "true");
+return;
+}
+startGen();
+}
 function stopMusic(){
-audio.on = false;
+if (audio.mode === "file" && bgmEl) bgmEl.pause();
+audio.on = false; audio.mode = null;
 clearInterval(audio.timer);
 musicBtn.classList.remove("playing"); musicBtn.setAttribute("aria-pressed", "false");
 }
+if (bgmEl) bgmEl.addEventListener("error", function(){ bgmEl.dataset.failed = "1"; });
 var musicBtn = $("#musicBtn");
 musicBtn.addEventListener("click", function(){ audio.on? stopMusic(): startMusic();});
 
