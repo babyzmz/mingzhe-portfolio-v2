@@ -609,6 +609,7 @@ navigator.clipboard.writeText(text).then(done, fallback);
 /* ---------- BGM: 勾指起誓 (3:04) ---------- */
 /* 文件版优先：assets/bgm.mp3，循环播放；文件加载失败时回退到生成式钢琴 */
 var bgmEl = document.getElementById("bgm");
+var musicStarted = false; /* 音乐是否已启动过（自动启动只做一次，手动关掉后不再自动开） */
 var AC = window.AudioContext || window.webkitAudioContext;
 var audio = { ctx:null, master:null, timer:null, on:false, step:0, mode:null};
 // A gentle, slow progression: Cmaj9 – Am9 – Fmaj9 – Em7 (Hz)
@@ -662,6 +663,7 @@ audio.timer = setInterval(playChord, 6200);
 musicBtn.classList.add("playing"); musicBtn.setAttribute("aria-pressed", "true");
 }
 function startMusic(){
+musicStarted = true;
 if (bgmEl && !bgmEl.dataset.failed){
 bgmEl.volume = 0.6;
 var p = bgmEl.play();
@@ -681,13 +683,21 @@ musicBtn.classList.remove("playing"); musicBtn.setAttribute("aria-pressed", "fal
 if (bgmEl) bgmEl.addEventListener("error", function(){ bgmEl.dataset.failed = "1"; });
 var musicBtn = $("#musicBtn");
 musicBtn.addEventListener("click", function(){ audio.on? stopMusic(): startMusic();});
+/* 封面自动打开后没有点击手势，浏览器不让自动播声音；等宾客第一次触摸/点击/按键时再起音乐 */
+function startMusicOnGesture(e){
+if (musicStarted) return;
+if (e && e.target && musicBtn.contains(e.target)) return; /* 点音乐按钮本身交给开关处理 */
+startMusic();
+}
+["pointerdown","touchstart","keydown"].forEach(function(ev){
+window.addEventListener(ev, startMusicOnGesture, {passive:true});
+});
 
 /* ---------- veil / opening ---------- */
 var veil = $("#veil");
 var opened = false;
 function openVeil(){
 if (opened) return; opened = true;
-startMusic();
 veil.classList.add("open");
 document.body.classList.remove("locked");
 document.documentElement.classList.remove("locked");
@@ -696,6 +706,7 @@ setTimeout(function(){ veil.classList.add("gone");}, 1900);
 }
 document.documentElement.classList.add("locked");
 $("#openBtn").addEventListener("click", openVeil);
+setTimeout(openVeil, 800); /* 封面自动打开，不用点「启」 */
 /* ---------- reveals ---------- */
 var io = new IntersectionObserver(function(entries){
 entries.forEach(function(e){
