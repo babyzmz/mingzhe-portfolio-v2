@@ -258,36 +258,8 @@
   .flow-item .h{margin-top:7px;font-size:17.5px;font-weight:600;letter-spacing:.3em}
   .flow-item .d{margin-top:8px;font-size:13px;line-height:1.95;letter-spacing:.12em;color:var(--ivory-faint)}
 
-  /* ================= RSVP ================= */
-  #rsvp{padding:64px 0}
-  .rsvp-box{margin:60px auto 0;max-width:600px;border:1px solid var(--line);padding:clamp(30px,6vw,50px);
-    background:rgba(255,248,231,.09);position:relative;box-shadow:0 22px 54px rgba(90,4,16,.28)}
-  .rsvp-box::before{content:"";position:absolute;inset:8px;border:1px solid rgba(201,163,95,.12);pointer-events:none}
-  .field{margin-bottom:26px;position:relative;z-index:1}
-  .field label{display:block;font-size:12px;letter-spacing:.42em;color:var(--gold);margin-bottom:12px}
-  .field input[type=text],.field textarea,.field select{
-    width:100%;background:transparent;border:none;border-bottom:1px solid rgba(201,163,95,.3);
-    color:var(--ivory);font-family:var(--serif);font-size:16.5px;letter-spacing:.1em;
-    padding:9px 2px;border-radius:0;appearance:none;-webkit-appearance:none}
-  .field textarea{resize:vertical;min-height:52px;line-height:1.8}
-  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-bottom-color:var(--gold)}
-  .field select option{background:var(--ink-2);color:var(--ivory)}
-  .seg{display:flex;gap:12px;flex-wrap:wrap}
-  .seg button{flex:1;min-width:130px;padding:13px 10px;border:1px solid rgba(201,163,95,.3);color:var(--ivory-soft);
-    font-size:14.5px;letter-spacing:.26em;text-indent:.1em;transition:.35s var(--ease);min-height:50px}
-  .seg button.sel{background:linear-gradient(160deg,#d9b26a,#a97f3c);color:#241a06;font-weight:600;border-color:transparent}
-  .rsvp-submit{width:100%;margin-top:6px}
-  .form-err{display:none;margin-top:16px;text-align:center;font-size:13px;letter-spacing:.2em;color:#ffe9a8;font-weight:600}
-  .reply-card{display:none;text-align:center;position:relative;z-index:1}
-  .reply-card.show{display:block;animation:riseIn 1s var(--ease)}
-  .reply-card .rc-seal{font-family:var(--hand);font-size:30px;color:var(--gold-hi);letter-spacing:.14em}
-  .reply-card .rc-body{margin-top:20px;font-size:15.5px;line-height:2.3;letter-spacing:.14em;color:var(--ivory-soft)}
-  .reply-card .rc-body b{color:var(--ivory)}
-  .reply-card .rc-actions{margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .rsvp-note{margin-top:22px;text-align:center;font-size:12px;letter-spacing:.2em;line-height:2;color:var(--ivory-faint)}
-
   /* ================= FINALE ================= */
-  #finale{padding:0 0 56px;text-align:center}
+  #finale{padding:48px 0 56px;text-align:center}
   .finale-card{max-width:420px;margin:0 auto;aspect-ratio:3/4;border-radius:12px;
     border:1px solid rgba(232,198,106,.65);outline:1px solid rgba(232,198,106,.25);outline-offset:6px;
     box-shadow:0 34px 80px rgba(0,0,0,.55)}
@@ -426,7 +398,7 @@
       <h2 class="title rv d1">一封写给您的信</h2>
       <div class="letter-grid">
         <div class="frame-img letter-photo rv">
-          <img class="plx" data-speed="0.06" src="photos/photo-4.webp" alt="头纱之下——新娘轻纱覆面坐于前方，新郎燕尾服立于身后" />
+          <img class="plx" data-speed="0.06" src="photos/photo-4.webp" alt="头纱之下——新娘轻纱覆面坐于前方，新郎燕尾服立于身后" loading="lazy" />
         </div>
         <div class="letter-body rv d1">
           <div class="dear">亲爱的亲友，见信如晤：</div>
@@ -457,7 +429,7 @@
         <div class="count-line">距离大喜之日 · 2026年12月26日 11:00</div>
         <button class="btn solid" id="icsBtn">添加到日历</button>
       </div>
-      <div class="frame-img date-rings rv d2"><img src="assets/still-life.webp" alt="红绸上的金色婚戒" /></div>
+      <div class="frame-img date-rings rv d2"><img src="assets/still-life.webp" alt="红绸上的金色婚戒" loading="lazy" /></div>
     </div>
   </section>
 
@@ -500,59 +472,10 @@
     </div>
   </section>
 
-  <!-- ============ V · RSVP ============ -->
-  <section id="rsvp">
-    <div class="wrap">
-      <div class="chap rv"><span class="rule"></span><span class="no">Chapter V</span><span class="en">Répondez S'il Vous Plaît</span><span class="rule r"></span></div>
-      <h2 class="title rv d1">回 函</h2>
-      <div class="rsvp-box rv d1">
-        <form id="rsvpForm" novalidate>
-          <div class="field">
-            <label for="f-name">您的姓名 · NAME</label>
-            <input type="text" id="f-name" autocomplete="name" placeholder="请填写您的姓名" />
-          </div>
-          <div class="field">
-            <label>是否出席 · ATTENDANCE</label>
-            <div class="seg" role="group" aria-label="是否出席">
-              <button type="button" id="segYes" class="sel">欣然赴宴</button>
-              <button type="button" id="segNo">抱憾缺席</button>
-            </div>
-          </div>
-          <div class="field" id="countField">
-            <label for="f-count">出席人数 · GUESTS</label>
-            <select id="f-count">
-              <option value="1">1 人</option>
-              <option value="2">2 人</option>
-              <option value="3">3 人</option>
-              <option value="4">4 人</option>
-              <option value="5">5 人及以上</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-msg">想对新人说的话 · BLESSING</label>
-            <textarea id="f-msg" rows="2" placeholder="写一句祝福吧（选填）"></textarea>
-          </div>
-          <button type="submit" class="btn solid rsvp-submit">生成我的回函</button>
-          <div class="form-err" id="formErr">请先填写您的姓名</div>
-        </form>
-
-        <div class="reply-card" id="replyCard" aria-live="polite">
-          <div class="rc-seal">回函已备好</div>
-          <div class="rc-body" id="rcBody"></div>
-          <div class="rc-actions">
-            <button class="btn solid" id="copyReplyBtn">复制回函</button>
-            <button class="btn" id="editReplyBtn">重新填写</button>
-          </div>
-        </div>
-      </div>
-      <div class="rsvp-note rv">生成后请将回函复制，粘贴发送给新人即可<br />您的回复将帮助我们更好地安排席位与餐食</div>
-    </div>
-  </section>
-
   <!-- ============ FINALE ============ -->
   <section id="finale">
     <div class="wrap">
-      <figure class="frame-img finale-card rv"><img src="photos/photo-7.webp" alt="新人并肩而立" /></figure>
+      <figure class="frame-img finale-card rv"><img src="photos/photo-7.webp" alt="新人并肩而立" loading="lazy" /></figure>
       <div class="finale-expect rv d1">期待与您相见</div>
       <div class="finale-date rv d2">26 · December · 2026</div>
     </div>
@@ -841,71 +764,6 @@ lightbox.addEventListener("touchend", function(e){
   else if (dx < -48) showLb(lbIndex + 1);
 }, { passive: true });
 
-/* ---------- RSVP backend (Cloudflare Worker). Fill in after deploying the Worker;
-   while empty, the reply card still works exactly like v1 (copy-text fallback). ---------- */
-var RSVP_API_BASE = "https://fairyllm.com"; // API 走同源路由 fairyllm.com/api/*（→ wedding-rsvp Worker），微信内置浏览器可达
-function saveRsvp(data){
-  if (!RSVP_API_BASE) return Promise.resolve(false);
-  return fetch(RSVP_API_BASE.replace(/\/$/, "") + "/api/rsvp", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data)
-  }).then(function(r){ return r.ok; }).catch(function(){ return false; });
-}
-
-/* ---------- RSVP ---------- */
-var attending = true, replyText = "";
-var segYes = $("#segYes"), segNo = $("#segNo"), countField = $("#countField");
-function setAttend(v){
-attending = v;
-segYes.classList.toggle("sel", v);
-segNo.classList.toggle("sel",!v);
-countField.style.display = v? "": "none";
-}
-segYes.addEventListener("click", function(){ setAttend(true);});
-segNo.addEventListener("click", function(){ setAttend(false);});
-
-$("#rsvpForm").addEventListener("submit", function(e){
-e.preventDefault();
-var name = $("#f-name").value.trim();
-var err = $("#formErr");
-if (!name){ err.style.display = "block"; $("#f-name").focus(); return;}
-err.style.display = "none";
-var count = $("#f-count").value;
-var msg = $("#f-msg").value.trim();
-var bodyHtml, lines;
-if (attending){
-bodyHtml = "我是 <b>" + escapeHtml(name) + "</b>，将携 <b>" + count + " 人</b>出席<br />张明哲与张韵博的婚礼。" +
-(msg? "<br />想对新人说：「" + escapeHtml(msg) + "」": "") + "<br />12月26日，平庄九懿臻选，届时见。";
-lines = "我是 " + name + "，将携 " + count + " 人出席张明哲与张韵博的婚礼（2026年12月26日 11:00，平庄九懿臻选）。" +
-(msg? "想对新人说：「" + msg + "」": "") + " 届时见！";
-} else {
-bodyHtml = "我是 <b>" + escapeHtml(name) + "</b>，很遗憾无法亲临现场。<br />" +
-(msg? "想对新人说：「" + escapeHtml(msg) + "」<br />": "") + "祝福送上，愿你们岁岁年年，如今日般闪闪发光。";
-lines = "我是 " + name + "，很遗憾无法出席张明哲与张韵博的婚礼。" +
-(msg? "想对新人说：「" + msg + "」": "") + " 祝福送上，愿你们岁岁年年，如今日般闪闪发光。";
-}
-replyText = lines;
-var submitBtn = $("#rsvpForm .rsvp-submit");
-submitBtn.disabled = true; submitBtn.textContent = "正在保存回执…";
-saveRsvp({ name: name, attending: attending, guests: attending ? parseInt(count, 10) : null, blessing: msg })
-.then(function(saved){
-  $("#rcBody").innerHTML = bodyHtml + (saved ? "" : "<br /><span style=\"color:#ffe9a8\">（提示：本次回执未能在线保存，请点「复制回函」发给新人。）</span>");
-  $("#rsvpForm").style.display = "none";
-  $("#replyCard").classList.add("show");
-  if (!saved) toast("回执保存失败，请复制回函发给新人");
-})
-.finally(function(){ submitBtn.disabled = false; submitBtn.textContent = "生成我的回函"; });
-});
-function escapeHtml(s){
-return s.replace(/[&<>"']/g, function(c){
-return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
-});
-}
-$("#copyReplyBtn").addEventListener("click", function(){ copyText(replyText, "回函已复制，去发送给新人吧");});
-$("#editReplyBtn").addEventListener("click", function(){
-$("#replyCard").classList.remove("show");
-$("#rsvpForm").style.display = "";
-});
 })();
 </script>
 </body>
